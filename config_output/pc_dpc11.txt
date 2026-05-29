@@ -1,0 +1,137 @@
+# Auto-generated PC network configuration
+# Generated: 2026-05-29 09:12:53
+# PC Name: DPC11
+#
+# This configuration enables DHCP on eth0 for automatic IP assignment
+#
+# ============================================================================
+# CLIENT PC NETWORK CONFIGURATION - TEMPLATE
+# ============================================================================
+# This configuration enables DHCP on client PCs so they automatically
+# receive IP addresses from the DHCP server via the router's ip-helper.
+#
+# PC Network Configuration:
+# - Interface: eth0 (primary network interface)
+# - IP Assignment: DHCP (automatic via DHCP server)
+# - Expected IP Range: 192.168.2.100 - 192.168.2.200
+# - Gateway: 192.168.2.1 (Router eth1)
+# - DNS: Provided by DHCP server
+#
+# How it works:
+# 1. PC sends DHCP Discovery request on eth0
+# 2. Router receives request on eth1 (client network)
+# 3. Router forwards request to DHCP server (192.168.1.10) via ip-helper
+# 4. DHCP server responds with IP lease
+# 5. Router forwards response back to PC
+# 6. PC configures eth0 with received IP address
+#
+# ============================================================================
+
+# ============================================================================
+# NETWORK INTERFACE CONFIGURATION (netplan format - Linux)
+# ============================================================================
+# For Linux-based systems using netplan
+#
+network:
+ version: 2
+ renderer: networkd
+ 
+ ethernets:
+  # Primary network interface
+  eth0:
+   # Enable DHCP for IPv4 address assignment
+   dhcp4: true
+   
+   # Use DHCP for default routes
+   dhcp4-overrides:
+    use-dns: true        # Use DNS from DHCP server
+    use-routes: true     # Use routes from DHCP server (gateway)
+    use-domains: true    # Use domain from DHCP server
+   
+   # Optional: IPv6 configuration (can be disabled if not needed)
+   # dhcp6: false
+   # ipv6:
+   #  addresses:
+   #   - address: "fe80::1/64"
+   #    gateway6: "fe80::1"
+
+# ============================================================================
+# WINDOWS NETWORK CONFIGURATION SCRIPT
+# ============================================================================
+# For Windows-based systems, use PowerShell or netsh commands:
+#
+# PowerShell command to enable DHCP:
+# Set-NetIPInterface -InterfaceAlias "Ethernet" -DHCP Enabled
+#
+# Netsh command to enable DHCP:
+# netsh interface ip set address name="Ethernet" source=dhcp
+#
+# Verify DHCP configuration:
+# ipconfig /all
+#
+# Release and renew DHCP lease:
+# ipconfig /release
+# ipconfig /renew
+
+# ============================================================================
+# EXPECTED BEHAVIOR AFTER CONFIGURATION
+# ============================================================================
+# Once applied, the PC should:
+#
+# 1. Send DHCP request when powered on or interface enabled
+# 2. Receive IP address from DHCP pool:
+#    - IP Range: 192.168.2.100 - 192.168.2.200
+#    - Gateway: 192.168.2.1
+#    - DNS: 8.8.8.8 and 8.8.4.4
+#    - Lease Time: 24 hours
+#
+# 3. Configure network interface automatically
+# 4. Be able to communicate with:
+#    - Other PCs on same network (192.168.2.0/24)
+#    - Devices on server network (192.168.1.0/24) via router
+#    - Internet (if upstream connectivity exists)
+
+# ============================================================================
+# TROUBLESHOOTING DHCP CLIENT
+# ============================================================================
+#
+# If client doesn't receive IP address:
+#
+# 1. Verify router eth1 IP is 192.168.2.1
+#    - ping 192.168.2.1 from PC
+#
+# 2. Verify ip-helper is configured on router eth1
+#    - show ip helper-address (on router)
+#
+# 3. Verify DHCP server is running and listening on port 67
+#    - netstat -an | grep 67 (on DHCP server)
+#
+# 4. Verify network connectivity between router and DHCP server
+#    - ssh/telnet to DHCP server from router
+#
+# 5. Flush and renew DHCP lease on client
+#    - Linux: dhclient -r eth0 && dhclient eth0
+#    - Windows: ipconfig /release && ipconfig /renew
+#
+# 6. Check DHCP server logs
+#    - tail -f /var/log/dhcp* (on DHCP server)
+
+# ============================================================================
+# CONFIGURATION VERIFICATION COMMANDS
+# ============================================================================
+#
+# Verify DHCP is enabled and working:
+#
+# Linux:
+#   ip addr show eth0          # Show current IP configuration
+#   systemctl status networking # Verify network service running
+#   journalctl -u networking    # View network service logs
+#
+# Windows:
+#   ipconfig /all              # Show all network configuration
+#   ipconfig /renew            # Request new IP lease
+#   nslookup google.com        # Test DNS resolution
+
+# ============================================================================
+# END OF PC NETWORK CONFIGURATION
+# ============================================================================

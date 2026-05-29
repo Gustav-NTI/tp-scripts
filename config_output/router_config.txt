@@ -1,0 +1,72 @@
+! Auto-generated configuration
+! Generated: 2026-05-29 09:12:53
+! Parameters:
+!  - Router: R1
+!  - fa0/0: 192.168.1.1/255.255.255.0
+!  - fa0/1: 192.168.2.1/255.255.255.0
+!  - DHCP Helper: 192.168.1.10
+!
+! ============================================================================
+! CISCO ROUTER CONFIGURATION - TEMPLATE
+! ============================================================================
+! This configuration sets up a Cisco router with two network interfaces
+! enabling DHCP distribution via IP-helper across network boundaries.
+!
+! Network Topology:
+! - Interface fa0/0: Connected to DHCP Server (192.168.1.0/24)
+! - Interface fa0/1: Connected to Client PCs (192.168.2.0/24)
+! - IP-Helper: Forwards DHCP requests from clients to DHCP server
+!
+! ============================================================================
+
+! ============================================================================
+! BASIC ROUTER CONFIGURATION
+! ============================================================================
+hostname R1
+!
+! Enable IP routing to allow traffic between networks
+ip routing
+!
+! ============================================================================
+! INTERFACE CONFIGURATION - fa0/0 (Server Network)
+! ============================================================================
+! Purpose: Connection to DHCP Server
+! Network: 192.168.1.0/24
+! This interface connects to the DHCP server with static IP 192.168.1.10
+!
+interface fa0/0
+ description Connection to DHCP Server Network
+ ip address 192.168.1.1 255.255.255.0
+ no shutdown
+!
+! ============================================================================
+! INTERFACE CONFIGURATION - fa0/1 (Client Network)
+! ============================================================================
+! Purpose: Connection to Client PCs
+! Network: 192.168.2.0/24
+! IP-Helper forwards DHCP requests to the DHCP server
+!
+interface fa0/1
+ description Connection to Client PC Network
+ ip address 192.168.2.1 255.255.255.0
+ ! IP-Helper: Forward DHCP requests to DHCP server
+ ip helper-address 192.168.1.10
+ ! Additional helper addresses for other services (if needed)
+ ! ip helper-address <DNS_SERVER_IP>
+ ! ip helper-address <NTP_SERVER_IP>
+ no shutdown
+!
+! ============================================================================
+! ROUTING CONFIGURATION
+! ============================================================================
+! Dynamic routing is not required for this lab setup as routes are
+! automatically configured based on connected subnets
+! For multi-router setups, add:
+! router ospf 1
+! network 192.168.1.0 0.0.0.255 area 0
+! network 192.168.2.0 0.0.0.255 area 0
+!
+! ============================================================================
+! END OF CONFIGURATION
+! ============================================================================
+end

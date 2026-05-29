@@ -1,0 +1,129 @@
+# Auto-generated DHCP configuration
+# Generated: 2026-05-29 09:12:53
+# Parameters:
+#  - Server: d-dhcp-sr
+#  - Static IP: 192.168.1.10
+#  - DHCP Pool: 192.168.2.100 - 192.168.2.200 (101 addresses)
+#  - Gateway: 192.168.2.1
+#  - Lease Time: 86400 seconds
+#
+# ============================================================================
+# DHCP SERVER CONFIGURATION - TEMPLATE
+# ============================================================================
+# This configuration sets up a DHCP server that provides IP addresses
+# to client PCs on the 192.168.2.0/24 network.
+#
+# DHCP Server Details:
+# - Static IP Address: 192.168.1.10 (on server network)
+# - DHCP Pool: 192.168.2.100 - 192.168.2.200 (101 addresses available)
+# - Default Gateway: 192.168.2.1 (Router eth1)
+# - Lease Time: 86400 seconds (24 hours)
+#
+# Network Topology:
+# - Server Network (192.168.1.0/24): Contains DHCP server
+# - Client Network (192.168.2.0/24): Contains client PCs requesting IPs
+# - Router (between both networks) forwards DHCP requests via ip-helper
+#
+# ============================================================================
+
+# ============================================================================
+# GLOBAL DHCP CONFIGURATION
+# ============================================================================
+# These settings apply to all DHCP interactions
+
+# Server hostname (for identification)
+# hostname: d-dhcp-sr
+
+# Default lease time in seconds (86400 = 24 hours)
+default-lease-time 86400;
+
+# Maximum lease time in seconds
+max-lease-time 86400;
+
+# Authoritative: This server is responsible for DHCP in this network
+authoritative;
+
+# ============================================================================
+# CLIENT NETWORK SUBNET (192.168.2.0/24)
+# ============================================================================
+# This subnet contains the client PCs that request DHCP addresses
+# The router forwards DHCP requests from this network to this server
+# via the ip-helper-address configuration
+#
+subnet 192.168.2.0 netmask 255.255.255.0 {
+ # DHCP Address Pool
+ # Provides 101 consecutive IP addresses to DHCP clients
+ range 192.168.2.100 192.168.2.200;
+ 
+ # Default Gateway
+ # This is the router interface (eth1) that connects to the client network
+ # All traffic destined for other networks goes through this gateway
+ option routers 192.168.2.1;
+ 
+ # DNS Servers
+ # Primary: 8.8.8.8 (Google Public DNS)
+ # Secondary: 8.8.4.4 (Google Public DNS)
+ # Clients can be configured to use different DNS servers
+ option domain-name-servers 8.8.8.8 8.8.4.4;
+ 
+ # Domain Name (optional)
+ # Clients can use this for hostname resolution
+ # option domain-name "lab.local";
+ 
+ # Broadcast Address (typically calculated automatically)
+ option broadcast-address 192.168.2.255;
+ 
+ # Subnet Mask (same as subnet declaration)
+ option subnet-mask 255.255.255.0;
+}
+
+# ============================================================================
+# SERVER NETWORK SUBNET (192.168.1.0/24)
+# ============================================================================
+# This subnet contains the DHCP server itself and other server devices
+# These devices typically use static IP addresses, not DHCP
+# This subnet declaration prevents DHCP allocation in this range
+#
+subnet 192.168.1.0 netmask 255.255.255.0 {
+ # No DHCP pool defined for this subnet
+ # Devices on this network use static IP configuration
+ # Reserved range: 192.168.1.1 - 192.168.1.254
+ # - 192.168.1.1: Router (eth0)
+ # - 192.168.1.10: DHCP Server (static)
+}
+
+# ============================================================================
+# STATIC HOST CONFIGURATION (Optional)
+# ============================================================================
+# To assign permanent IPs to specific hosts, use host declarations
+# Uncomment and modify as needed:
+#
+# host server-01 {
+#  hardware ethernet 00:11:22:33:44:55;  # MAC address of device
+#  fixed-address 192.168.1.20;            # Static IP to assign
+# }
+#
+# host printer-01 {
+#  hardware ethernet 00:11:22:33:44:66;
+#  fixed-address 192.168.2.50;
+# }
+
+# ============================================================================
+# DHCP FAILOVER (Optional for High Availability)
+# ============================================================================
+# For redundant DHCP, add a second DHCP server:
+#
+# failover peer "dhcp-failover" {
+#  primary;                              # This is primary server
+#  address 192.168.1.10;
+#  peer address 192.168.1.11;            # Secondary server IP
+#  max-response-delay 30;
+#  max-unacked-updates 10;
+#  load balance max seconds 3;
+#  mclt 1800;                            # Maximum Client Lead Time
+#  split 128;                            # Traffic split
+# }
+
+# ============================================================================
+# END OF DHCP CONFIGURATION
+# ============================================================================
